@@ -2,9 +2,9 @@
 
 Controle financeiro familiar para celular e computador: contas do mês, parcelas, cartões, planejamento do ano e reserva. Abre por um link privado, sem login.
 
-| Celular | Parcelas | Nova compra |
+| Início | Simulador | Nova compra |
 | --- | --- | --- |
-| ![Início](docs/imagens/celular-contas.png) | ![Simulador](docs/imagens/celular-simular.png) | ![Nova compra](docs/imagens/celular-nova-compra.png) |
+| ![Início](docs/imagens/celular-inicio.png) | ![Simulador](docs/imagens/celular-simular.png) | ![Nova compra](docs/imagens/celular-nova-compra.png) |
 
 ![Planejamento no computador](docs/imagens/computador-planejamento.png)
 
@@ -45,5 +45,5 @@ npm run test:e2e    # uso completo, 9 larguras de tela, segurança, importação
 1. Crie um projeto gratuito no [Supabase](https://supabase.com) e execute, no SQL Editor, os arquivos de `supabase/migrations` em ordem.
 2. Rode `npm run criar-acesso -- https://SEU-USUARIO.github.io/controle-financeiro-familiar/` e execute o SQL mostrado. Os links ficam em `privado/links.txt`, fora do Git.
 3. No GitHub, em *Settings > Pages*, escolha *GitHub Actions*.
-4. Em *Settings > Secrets and variables > Actions > Variables*, crie `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (a chave pública, nunca a `service_role`).
+4. Em `.env.production`, troque o endereço e a chave pública (`publishable`) pelos do seu projeto. Nunca use a chave `secret` ou `service_role`.
 5. Envie para `main`. O deploy só acontece se todos os testes passarem.

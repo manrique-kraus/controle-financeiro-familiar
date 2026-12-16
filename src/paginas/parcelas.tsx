@@ -30,7 +30,7 @@ export function Parcelas({ aoAdicionar }: { aoAdicionar: () => void }) {
       </Painel>
       <div className="grid gap-3 min-[420px]:grid-cols-2"><Botao onClick={aoAdicionar}>Nova compra parcelada</Botao><Botao variante="leve" onClick={() => irPara('/simular')}>Simular uma compra</Botao></div>
 
-      <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-2 lg:items-start">
         <Secao titulo="Compras em andamento">
           {r.ativas.length === 0 ? <Vazio>Nenhuma compra parcelada em andamento.</Vazio> : <Painel className="divide-y divide-linha overflow-hidden">{r.ativas.map((s) => <LinhaCompra key={s.compra.id} s={s} />)}</Painel>}
         </Secao>
@@ -165,7 +165,7 @@ export function Simulador() {
   return (
     <Pagina titulo="Simular compra" voltar="/parcelas">
       <p className="mt-0! text-suave">Veja como fica o mês antes de comprar. Nada é salvo.</p>
-      <div className="grid gap-7 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
         <div className="space-y-4">
           <CampoValor rotulo="Valor da compra" valor={valor} aoMudar={setValor} destaque />
           <EscolhaParcelas quantidade={quantidade} aoMudar={setQuantidade} />
@@ -173,8 +173,8 @@ export function Simulador() {
         </div>
         {!primeiro ? <Vazio>Informe o valor da compra para ver o resultado.</Vazio> : (
           <div className="space-y-6" data-testid="simulacao">
-            <div className={`rounded-2xl p-5 ${negativos.length ? 'bg-red-50' : 'bg-green-50'}`} role="status">
-              <p className={`text-lg font-semibold ${negativos.length ? 'text-negativo' : 'text-positivo'}`}>{negativos.length === 0 ? 'Cabe no orçamento' : negativos.length === 1 ? 'Vai faltar dinheiro em 1 mês' : `Vai faltar dinheiro em ${negativos.length} meses`}</p>
+            <div role="status">
+              <p className={`text-2xl font-semibold tracking-tight ${negativos.length ? 'text-negativo' : 'text-positivo'}`}>{negativos.length === 0 ? 'Cabe no orçamento' : negativos.length === 1 ? 'Vai faltar dinheiro em 1 mês' : `Vai faltar dinheiro em ${negativos.length} meses`}</p>
               <p className="mt-1">{quantidade} parcelas de <strong className="num">{n(valores![quantidade - 1])}</strong>, de {mesPorExtenso(inicio).toLowerCase()} a {mesPorExtenso(meses[meses.length - 1].mes).toLowerCase()}.</p>
               {negativos.length > 0 && <p className="mt-1 text-sm">{negativos.slice(0, 6).map((m) => mesPorExtenso(m.mes)).join(', ')}{negativos.length > 6 && ` e mais ${negativos.length - 6}`}.</p>}
               {semRenda && <p className="mt-2 text-sm">Alguns desses meses ainda não têm entrada cadastrada.</p>}

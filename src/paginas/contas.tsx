@@ -115,7 +115,7 @@ export function Planejamento() {
           <tbody>{linhas.map((l) => (
             <tr key={l.nome} className={`border-b border-linha last:border-0 ${l.forte ? 'font-semibold' : ''} ${l.apoio ? 'text-suave' : ''}`}>
               <th scope="row" className="sticky left-0 bg-white px-4 py-3 text-left font-[inherit] whitespace-nowrap">{l.nome}</th>
-              {meses.map((m) => { const v = l.valor(m); return <td key={m.mes} className={`px-2 text-right ${m.mes === mesAtual() ? 'bg-marca-clara' : ''} ${l.saldo ? (v < 0 ? 'bg-red-50 text-negativo' : l.forte ? 'text-positivo' : '') : ''}`}><Valor c={v} curto /></td>; })}
+              {meses.map((m) => { const v = l.valor(m); return <td key={m.mes} className={`px-2 text-right ${m.mes === mesAtual() ? 'bg-marca-clara' : ''} ${l.saldo ? (v < 0 ? 'text-negativo' : l.forte ? 'text-positivo' : '') : ''}`}><Valor c={v} curto /></td>; })}
               <td className="px-4 text-right"><Valor c={total(l.valor)} curto /></td>
             </tr>))}</tbody>
         </table>

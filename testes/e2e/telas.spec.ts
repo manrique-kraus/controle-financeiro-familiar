@@ -18,7 +18,8 @@ test.describe('responsividade', () => {
       const medir = async (onde: string) => {
         const p = await page.evaluate(() => {
           const r: string[] = [];
-          if (document.documentElement.scrollWidth > innerWidth) r.push(`rolagem lateral: ${document.documentElement.scrollWidth}`);
+          if (document.documentElement.scrollWidth > document.documentElement.clientWidth) r.push(`rolagem lateral: ${document.documentElement.scrollWidth}`);
+          for (const e of document.querySelectorAll('figure')) if (e.scrollWidth > e.clientWidth + 1) r.push(`gráfico cortado: ${e.scrollWidth} em ${e.clientWidth}`);
           const raiz = document.querySelector('dialog[open]') ?? document;
           for (const e of raiz.querySelectorAll<HTMLElement>('button, select, summary, input:not(.sr-only)')) {
             const b = (e.matches('[type=radio],[type=checkbox]') ? e.closest('label')! : e).getBoundingClientRect();
@@ -80,6 +81,9 @@ test.describe('acesso', () => {
     const guardados = await page.evaluate(async () => { const r: string[] = []; for (const c of await caches.keys()) for (const q of await (await caches.open(c)).keys()) r.push(q.url); return r; });
     expect(guardados.length).toBeGreaterThan(3);
     expect(guardados.filter((u) => /rpc|54321|k=/.test(u))).toEqual([]);
+    // Na segunda abertura o programa já vem do aparelho.
+    await page.reload();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     // Sem rede o programa abre, mas não mostra números velhos.
     await page.context().setOffline(true);
     await page.route('**/rpc/**', (r) => r.abort());
@@ -157,7 +161,7 @@ test('capturas de tela', async ({ page }) => {
     for (const rota of ['inicio', 'contas', 'parcelas', 'simular', 'cartoes', 'planejamento', 'reservas', 'mais', 'recorrentes']) {
       await ir(page, rota);
       if (rota === 'simular') await page.getByLabel('Valor da compra').fill('480000');
-      await page.screenshot({ path: `${pasta}/${nome}-${rota}.png`, fullPage: rota === 'inicio' || rota === 'parcelas' });
+      await page.screenshot({ path: `${pasta}/${nome}-${rota}.png`, fullPage: nome === 'computador' && rota === 'inicio' });
     }
     await ir(page, 'inicio');
     await adicionar(page, 'Nova compra parcelada');

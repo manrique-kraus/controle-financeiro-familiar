@@ -33,7 +33,7 @@ export function Valor({ c, className = '', sinal = false, curto = false }: { c: 
 type Variante = 'forte' | 'leve' | 'perigo' | 'texto';
 const VARIANTES: Record<Variante, string> = {
   forte: 'bg-marca text-white hover:bg-marca-forte', leve: 'bg-marca-clara text-marca-forte hover:bg-blue-100',
-  perigo: 'bg-red-50 text-negativo hover:bg-red-100', texto: 'text-marca-forte hover:bg-marca-clara',
+  perigo: 'border border-linha bg-white text-negativo hover:bg-slate-50', texto: 'text-marca-forte hover:bg-marca-clara',
 };
 export function Botao({ variante = 'forte', className = '', children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante }) {
   return <button type="button" {...p} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:opacity-50 ${VARIANTES[variante]} ${className}`}>{children}</button>;

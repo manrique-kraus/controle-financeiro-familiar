@@ -102,7 +102,7 @@ export function Cartoes() {
           </dl>}
         </Secao>
         {compras.length > 0 && <Secao titulo="Compras parceladas no cartão"><Painel className="divide-y divide-linha overflow-hidden">{compras.map((s) => <LinhaCompra key={s.compra.id} s={s} />)}</Painel></Secao>}
-        <div className="grid gap-7 lg:grid-cols-2">{[['Próximas faturas', linha(somarMeses(mes, 1), 12)], ['Faturas anteriores', linha(somarMeses(mes, -24), 24).reverse()]].map(([titulo, itens]) => {
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">{[['Próximas faturas', linha(somarMeses(mes, 1), 12)], ['Faturas anteriores', linha(somarMeses(mes, -24), 24).reverse()]].map(([titulo, itens]) => {
           const l = itens as ReturnType<typeof linha>;
           return <Secao key={titulo as string} titulo={titulo as string}>{l.length === 0 ? <Vazio>Nenhuma fatura.</Vazio> : <Painel><ul className="divide-y divide-linha">{l.map(({ m, f }) => <li key={m}><button type="button" className="flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left hover:bg-slate-50" onClick={() => setAberto(f.linha!)}><span>{mesPorExtenso(m)}<span className="block text-sm text-suave">{f.linha!.paga ? 'Paga' : f.linha!.parcial ? 'Só compras detalhadas' : 'Pendente'}</span></span><Valor c={f.valor} className="font-semibold" /></button></li>)}</ul></Painel>}</Secao>;
         })}</div>
@@ -346,7 +346,7 @@ export function Acesso() {
 
 export function Instalar() {
   return (
-    <Pagina titulo="Colocar na tela do celular" voltar="/mais"><div className="grid gap-5 lg:grid-cols-2">
+    <Pagina titulo="Colocar na tela do celular" voltar="/mais"><div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Painel className="p-5"><h2 className="text-lg font-semibold">iPhone</h2><ol className="mt-2 list-decimal space-y-2 pl-5"><li>Abra o link da família no Safari.</li><li>Toque em <Share size={17} className="inline align-text-bottom" aria-hidden /> Compartilhar.</li><li>Toque em “Adicionar à Tela de Início” e confirme.</li></ol></Painel>
       <Painel className="p-5"><h2 className="text-lg font-semibold">Android</h2><ol className="mt-2 list-decimal space-y-2 pl-5"><li>Abra o link da família no Chrome.</li><li>Toque nos três pontinhos, no alto.</li><li>Toque em “Adicionar à tela inicial” e confirme.</li></ol></Painel>
     </div></Pagina>

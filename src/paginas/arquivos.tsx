@@ -36,7 +36,7 @@ export function Backups() {
     } catch (e) { avisar((e as Error).message, true); }
   };
   return (
-    <Pagina titulo="Backup e relatórios" voltar="/mais"><div className="grid gap-7 lg:grid-cols-2">
+    <Pagina titulo="Backup e relatórios" voltar="/mais"><div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
       <Secao titulo="Backup"><Painel className="p-5">
         <p>O backup é uma cópia de tudo, guardada no seu aparelho.</p><p className="mt-1 text-suave">{ultimo ? `Último: ${dataCompleta(ultimo.valor)}` : 'Nenhum backup feito ainda.'}</p>
         <Botao className="mt-4 w-full" onClick={() => void fazer()}>Fazer backup agora</Botao>

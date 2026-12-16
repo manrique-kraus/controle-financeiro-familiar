@@ -30,7 +30,7 @@ export function PreviaParcelas({ valores, primeira, inicio = 0 }: { valores: Cen
   const meses = sequencia(primeira, restantes.length);
   const iguais = valores.every((v) => v === valores[0]);
   return (
-    <div className="rounded-xl bg-marca-clara p-4" data-testid="previa">
+    <div className="rounded-xl border border-linha p-4" data-testid="previa">
       <p className="text-lg font-semibold">{valores.length} parcelas de <span className="num">{formatar(valores[valores.length - 1])}</span></p>
       {!iguais && <p className="text-sm text-suave">As primeiras são de {formatar(valores[0])} para fechar o valor exato.</p>}
       <dl className="mt-2 space-y-1 text-[0.9375rem]">

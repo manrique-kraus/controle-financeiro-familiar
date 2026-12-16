@@ -56,7 +56,7 @@ test('cadastra uma compra em 6x e vê as parcelas futuras', async ({ page }) => 
   await page.getByRole('button', { name: 'Salvar despesa' }).click();
   await expect(page.getByText('Fogão: 6 parcelas lançadas')).toBeVisible();
   expect(await centavos(page, 'parcelas-mes')).toBe(antes + 20000);
-  await page.getByRole('button', { name: 'Parcelas', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('button', { name: 'Parcelas', exact: true }).click();
   await page.getByRole('button', { name: /^Fogão/ }).click();
   await expect(page.getByRole('heading', { name: 'Todas as parcelas' })).toBeVisible();
   await expect(page.getByRole('button', { name: /R\$ 200,00/ })).toHaveCount(6);

@@ -88,7 +88,7 @@ function Aplicativo() {
         <nav aria-label="Principal" className="space-y-1">{LATERAL.map(([r, n, Icone]) => <button key={r} type="button" aria-current={ativa(r) ? 'page' : undefined} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left font-medium ${ativa(r) ? 'bg-marca-clara text-marca-forte' : 'text-suave hover:bg-slate-100'}`} onClick={() => irPara(r)}><Icone size={20} />{n}</button>)}</nav>
       </aside>
       <main className="mx-auto w-full max-w-6xl px-4 pt-[env(safe-area-inset-top)] pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-4 lg:pb-12">
-        {!conectado && <p role="status" className="mt-3 flex items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-pendente"><WifiOff size={20} className="shrink-0" />Sem internet. Estes números podem estar desatualizados.</p>}
+        {!conectado && <p role="status" className="mt-3 flex items-center gap-3 rounded-xl border border-linha bg-white px-4 py-3"><WifiOff size={20} className="shrink-0" />Sem internet. Estes números podem estar desatualizados.</p>}
         {espaco.tipo !== 'principal' && <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-tinta px-4 py-1 text-white"><span>Você está em <strong>{espaco.nome}</strong></span><button type="button" className="min-h-11 font-semibold text-blue-300" onClick={() => { trocarEspaco(estado.espacos.find((e) => e.tipo === 'principal')!.id); irPara('/inicio'); }}>Voltar para Casa</button></div>}
         {pagina}
       </main>

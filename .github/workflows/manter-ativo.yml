@@ -5,13 +5,13 @@ on:
   schedule:
     - cron: '17 9 */2 * *'
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 jobs:
   consultar:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - run: |
-          curl -sS --fail --retry 3 -X POST "$URL/rest/v1/rpc/estado" -H "apikey: $CHAVE_PUBLICA" -H 'Content-Type: application/json' -d '{"p_chave":""}' | grep -q chave_invalida
-        env:
-          URL: ${{ vars.VITE_SUPABASE_URL }}
-          CHAVE_PUBLICA: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          . ./.env.production
+          curl -sS --fail --retry 3 -X POST "$VITE_SUPABASE_URL/rest/v1/rpc/estado" -H "apikey: $VITE_SUPABASE_ANON_KEY" -H 'Content-Type: application/json' -d '{"p_chave":""}' | grep -q chave_invalida

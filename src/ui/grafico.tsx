@@ -17,7 +17,7 @@ export function GraficoMeses({ meses, series, titulo, sinais = false, inicial = 
   const faixa = max - min || 1;
   const zero = (max / faixa) * 100;
   const texto = (c: Centavos) => (ocultar ? 'R$ ••••' : formatar(c));
-  const cor = (s: Serie, v: Centavos) => (sinais ? (v < 0 ? '#DC2626' : '#15803D') : s.cor);
+  const cor = (s: Serie, v: Centavos) => (sinais ? (v < 0 ? '#DC2626' : s.cor) : s.cor);
   return (
     <figure aria-label={titulo}>
       <figcaption className="mb-4 min-h-14" aria-live="polite">
@@ -49,7 +49,7 @@ export function GraficoMeses({ meses, series, titulo, sinais = false, inicial = 
                 }} />;
               })}
             </span>
-            <span className={`mt-1 block text-center text-xs ${i === ativo ? 'font-semibold text-marca-forte' : 'text-suave'}`}>{mesCurto(m)}</span>
+            <span className={`mt-1 block text-center text-xs ${i === ativo ? 'font-semibold text-marca-forte' : 'text-suave'}`}>{meses.length > 6 ? <><span className="sm:hidden">{mesCurto(m)[0]}</span><span className="hidden sm:inline">{mesCurto(m)}</span></> : mesCurto(m)}</span>
           </button>
         ))}
       </div>
