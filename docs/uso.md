@@ -8,7 +8,7 @@
 
 **Pagar**: toque no círculo ao lado da conta. Se errar, toque em "Desfazer".
 
-**Corrigir um valor**: toque no lápis ao lado da conta. Funciona também nas já pagas.
+**Corrigir nome ou valor**: toque no lápis ao lado da conta. Funciona também nas já pagas. O nome novo de uma conta de todo mês, de uma compra parcelada ou de um cartão vale para todos os meses; o valor muda só onde você escolher.
 
 **Antes de comprar**: em Parcelas, toque em "Simular uma compra".
 

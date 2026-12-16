@@ -135,6 +135,33 @@ export function alterarValor(estado: Estado, l: Lancamento, valor: Centavos, alc
   return [atualizar('movimentacoes', l.movimentacao!, { valor_centavos: valor })];
 }
 
+/** Nome novo em todos os meses, inclusive nos que já foram gravados ou pagos. */
+export const editarRecorrencia = (estado: Estado, r: Recorrencia, dados: Novo<'recorrencias'> & { nome: string }): Item[] => [
+  atualizar('recorrencias', r, dados),
+  ...estado.movimentacoes.filter((m) => m.recorrencia_id === r.id && m.nome !== dados.nome).map((m) => atualizar('movimentacoes', m, { nome: dados.nome })),
+];
+
+export function renomear(estado: Estado, l: Lancamento, nome: string): Item[] {
+  if (l.origem === 'fatura') return [atualizar('cartoes', l.cartao!, { nome })];
+  if (l.origem === 'parcela') return [atualizar('compras', l.compra!, { nome })];
+  if (l.recorrencia) return editarRecorrencia(estado, l.recorrencia, { nome });
+  return [atualizar('movimentacoes', l.movimentacao!, { nome })];
+}
+
+/** Muda nome, valor ou os dois de uma vez, sem tocar duas vezes no mesmo registro. */
+export function corrigirLancamento(estado: Estado, l: Lancamento, novo: { nome?: string; valor?: Centavos }, alcance: 'mes' | 'proximos' = 'mes'): Item[] {
+  const itens = novo.valor === undefined ? [] : alterarValor(estado, l, novo.valor, alcance);
+  if (novo.nome === undefined) return itens;
+  // O mês gravado agora pela primeira vez também nasce com o nome novo.
+  for (const i of itens) if (i.tabela === 'movimentacoes' && i.acao === 'inserir') i.dados = { ...i.dados, nome: novo.nome };
+  for (const r of renomear(estado, l, novo.nome)) {
+    const mesmo = itens.find((i) => i.tabela === r.tabela && i.id === r.id);
+    if (mesmo) mesmo.dados = { ...mesmo.dados, ...r.dados };
+    else itens.push(r);
+  }
+  return itens;
+}
+
 export const excluirCompra = (estado: Estado, c: Compra): Item[] => [
   ...estado.parcelas.filter((p) => p.compra_id === c.id).map((p) => excluir('parcelas', p)), excluir('compras', c)];
 

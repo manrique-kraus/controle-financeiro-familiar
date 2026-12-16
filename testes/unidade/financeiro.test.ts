@@ -5,7 +5,7 @@ import { dividir, formatar, lerValor, percentual, somar } from '../../src/nucleo
 import { estruturaEspaco } from '../../src/nucleo/inicial';
 import { aplicarEmMemoria } from '../../src/nucleo/memoria';
 import { diasNoMes, hoje, somarMeses, vencimentoNoMes } from '../../src/nucleo/meses';
-import { alterarValor, anteciparParcelas, cancelarParcelasFuturas, criarCompra, criarMovimentacao, criarRecorrencia, excluirLancamento, excluirRecorrencia, fixarOcorrencia, inserir, marcarPago, mudarDaquiEmDiante, quitarCompra, salvarFatura } from '../../src/nucleo/operacoes';
+import { alterarValor, anteciparParcelas, cancelarParcelasFuturas, corrigirLancamento, criarCompra, criarMovimentacao, criarRecorrencia, excluirLancamento, excluirRecorrencia, fixarOcorrencia, inserir, marcarPago, mudarDaquiEmDiante, quitarCompra, salvarFatura } from '../../src/nucleo/operacoes';
 import { estadoVazio, type Estado, type Item } from '../../src/nucleo/tipos';
 
 const base = estruturaEspaco('Casa', 'principal', 0);
@@ -189,6 +189,36 @@ describe('recorrências', () => {
     e = aplicarEmMemoria(e, marcarPago(e, acha(e, 'Internet', JAN), true));
     e = aplicarEmMemoria(e, excluirRecorrencia(e, e.recorrencias[0]));
     expect([valor(e, JAN), valor(e, '2030-03')]).toEqual([9990, 0]);
+  });
+});
+
+describe('corrigir nome e valor', () => {
+  const regra = () => com(criarRecorrencia({ espacoId: casa, tipo: 'despesa', nome: 'Luz', categoriaId: cat['Outras despesas'], valor: 10000, variavel: false, dia: null, inicio: JAN, fim: null }));
+  const unicos = (itens: Item[]) => new Set(itens.map((i) => i.tabela + i.id)).size === itens.length;
+  it('o nome de uma conta de todo mês muda também nos meses já gravados e pagos', () => {
+    let e = regra();
+    for (const m of [JAN, '2030-02']) e = aplicarEmMemoria(e, marcarPago(e, acha(e, 'Luz', m), true));
+    for (const alcance of ['mes', 'proximos'] as const) {
+      const itens = corrigirLancamento(e, acha(e, 'Luz', '2030-02'), { nome: 'Energia', valor: 12000 }, alcance);
+      expect(unicos(itens)).toBe(true);
+      const d = aplicarEmMemoria(e, itens);
+      expect([JAN, '2030-02', '2030-03'].map((m) => acha(d, 'Energia', m).valor)).toEqual([10000, 12000, alcance === 'mes' ? 10000 : 12000]);
+      expect(acha(d, 'Energia').paga).toBe(true);
+    }
+  });
+  it('um mês gravado pela primeira vez já nasce com o nome novo', () => {
+    const e = regra();
+    const d = aplicarEmMemoria(e, corrigirLancamento(e, acha(e, 'Luz'), { nome: 'Energia', valor: 9000 }));
+    expect([acha(d, 'Energia').valor, acha(d, 'Energia', '2030-02').valor]).toEqual([9000, 10000]);
+    expect(acha(d, 'Luz')).toBeUndefined();
+  });
+  it('compra, cartão e conta avulsa', () => {
+    const e = com(compra([5000, 5000]), salvarFatura(com(), base.cartaoId, JAN, 200000), despesa('Ovos', 2000));
+    const d = aplicarEmMemoria(aplicarEmMemoria(aplicarEmMemoria(e, corrigirLancamento(e, acha(e, 'Compra'), { nome: 'Fogão', valor: 6000 })),
+      corrigirLancamento(e, acha(e, 'Cartão da família'), { nome: 'Cartão azul' })), corrigirLancamento(e, acha(e, 'Ovos'), { nome: 'Feira', valor: 3000 }));
+    expect([acha(d, 'Fogão').valor, acha(d, 'Fogão', '2030-02').valor, acha(d, 'Cartão azul').valor, acha(d, 'Feira').valor]).toEqual([6000, 5000, 200000, 3000]);
+    const itens = corrigirLancamento(e, acha(e, 'Ovos'), { nome: 'Feira', valor: 3000 });
+    expect(itens).toHaveLength(1);
   });
 });
 

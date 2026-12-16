@@ -49,6 +49,8 @@ export function Folha({ titulo, aoFechar, children, rodape }: { titulo: string; 
   useEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
+    // O navegador põe o foco no botão de fechar; aqui ele vai para o campo principal.
+    d.querySelector<HTMLElement>('[data-foco]')?.focus();
     document.body.style.overflow = 'hidden';
     return () => { if (!document.querySelector('dialog[open]')) document.body.style.overflow = ''; };
   }, []);
@@ -93,7 +95,7 @@ export function CampoValor({ rotulo, valor, aoMudar, erro, dica, destaque = fals
   const intocado = useRef(false);
   return (
     <Campo rotulo={rotulo} erro={erro} dica={dica}>
-      <input className={`campo num ${destaque ? 'min-h-16 text-3xl font-semibold' : ''}`} inputMode="numeric" autoComplete="off" autoFocus={foco} placeholder="R$ 0,00" aria-label={rotulo}
+      <input className={`campo num ${destaque ? 'min-h-16 text-3xl font-semibold' : ''}`} inputMode="numeric" autoComplete="off" autoFocus={foco} data-foco={foco || undefined} placeholder="R$ 0,00" aria-label={rotulo}
         value={valor === null ? '' : formatar(valor)}
         onChange={(e) => {
           const digitado = (e.nativeEvent as InputEvent).data?.replace(/\D/g, '');

@@ -100,14 +100,72 @@ test('corrige um valor pelo lápis, mesmo depois de pago', async ({ page }) => {
   const antes = await centavos(page, 'total-despesas');
   const pago = await centavos(page, 'total-pago');
   await page.getByRole('button', { name: 'Contas', exact: true }).click();
-  await page.getByRole('button', { name: 'Mudar valor de Presente de aniversário' }).click();
+  await page.getByRole('button', { name: 'Mudar nome ou valor de Presente de aniversário' }).click();
   await page.getByLabel(/^Valor em/).fill('18000');
-  await page.getByRole('button', { name: 'Salvar valor' }).click();
+  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(page.getByText('Presente de aniversário: R$ 180,00')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Início' }).click();
   expect(await centavos(page, 'total-despesas')).toBe(antes + 3000);
   expect(await centavos(page, 'total-pago')).toBe(pago + 3000);
+});
+
+test('o lápis muda nome e valor juntos, em todo tipo de conta', async ({ page }) => {
+  await abrir(page);
+  const lista = async () => { await page.getByRole('button', { name: 'Contas', exact: true }).click(); };
+  const lapis = (nome: string) => page.getByRole('button', { name: `Mudar nome ou valor de ${nome}`, exact: true });
+  const dialogo = page.getByRole('dialog');
+  const salvar = dialogo.getByRole('button', { name: 'Salvar', exact: true });
+  await lista();
+
+  // Conta de todo mês: o nome vale para todos os meses, o valor só para o escolhido.
+  await lapis('Internet').click();
+  const valor = dialogo.getByLabel(/^Valor em/);
+  await expect(valor).toBeFocused();
+  await expect(valor).toHaveValue('R$ 109,90');
+  await valor.pressSequentially('12990');
+  await expect(valor).toHaveValue('R$ 129,90');
+  await dialogo.getByLabel('Nome').fill('Internet da casa');
+  await salvar.click();
+  await page.getByRole('button', { name: /^Somente / }).click();
+  await expect(page.getByText('Internet da casa: R$ 129,90')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ has: lapis('Internet da casa') })).toContainText('129,90');
+
+  // Só o nome: salva direto, sem perguntar os meses.
+  for (const [antes, depois] of [['Água', 'Água e esgoto'], ['Geladeira', 'Geladeira nova'], ['Cartão da família', 'Cartão azul'], ['Presente de aniversário', 'Presente da Ana']]) {
+    await lapis(antes).click();
+    await dialogo.getByLabel('Nome').fill(depois);
+    await salvar.click();
+    await expect(page.getByText(`${depois}: nome alterado`)).toBeVisible();
+    await expect(dialogo).toHaveCount(0);
+    await expect(lapis(depois)).toBeVisible();
+  }
+  // Sem valor informado também dá para trocar só o nome.
+  await page.getByRole('button', { name: 'Informar valor de Impostos' }).click();
+  await salvar.click();
+  await expect(dialogo.getByText('Informe o valor.')).toBeVisible();
+  await dialogo.getByLabel('Nome').fill('IPTU');
+  await salvar.click();
+  await expect(page.getByRole('button', { name: 'Informar valor de IPTU' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Próximo mês' }).first().click();
+  await expect(lapis('Internet da casa')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ has: lapis('Internet da casa') })).toContainText('109,90');
+  await expect(lapis('Geladeira nova')).toBeVisible();
+});
+
+test('valor, lápis e círculo ficam na mesma altura', async ({ page }) => {
+  await abrir(page);
+  for (const largura of [320, 390, 1440]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    const desvios = await page.evaluate(() => [...document.querySelectorAll('li:has(> button[aria-pressed])')].map((li) => {
+      const meio = (e: Element) => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; };
+      const partes = [li.querySelector('.num')!, ...li.querySelectorAll(':scope > button[aria-label]')].map(meio);
+      return Math.max(...partes) - Math.min(...partes);
+    }));
+    expect(desvios.length).toBeGreaterThan(0);
+    expect(Math.max(...desvios)).toBeLessThanOrEqual(1);
+  }
 });
 
 test('digitar em um valor preenchido substitui, e apagar corrige o final', async ({ page }) => {
@@ -158,9 +216,9 @@ test('muda uma conta de todo mês só neste mês ou nos próximos', async ({ pag
   const mudar = async (valor: string, alcance: RegExp) => {
     await adicionar(page, 'Atualizar conta existente');
     await page.getByRole('dialog').getByRole('button', { name: /^Internet/ }).click();
-    await page.getByRole('button', { name: 'Mudar o valor' }).click();
+    await page.getByRole('button', { name: 'Mudar nome ou valor', exact: true }).click();
     await page.getByLabel(/^Valor em/).fill(valor);
-    await page.getByRole('button', { name: 'Salvar valor' }).click();
+    await page.getByRole('button', { name: 'Salvar', exact: true }).click();
     await page.getByRole('button', { name: alcance }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('button', { name: 'Próximo mês' }).click();

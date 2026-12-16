@@ -164,6 +164,10 @@ test('capturas de tela', async ({ page }) => {
       await page.screenshot({ path: `${pasta}/${nome}-${rota}.png`, fullPage: nome === 'computador' && rota === 'inicio' });
     }
     await ir(page, 'inicio');
+    await page.getByRole('button', { name: 'Mudar nome ou valor de Casa', exact: true }).click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${pasta}/${nome}-lapis.png` });
+    await page.getByRole('button', { name: 'Fechar' }).click();
     await adicionar(page, 'Nova compra parcelada');
     await page.getByLabel('Nome da compra').fill('Fogão');
     await page.getByLabel('Valor total', { exact: true }).fill('120000');

@@ -4,7 +4,7 @@ import { detalheFatura, recorrenciaValeEm, resumoContribuicoes, saldoReserva, si
 import { formatar } from '../nucleo/dinheiro';
 import { estruturaEspaco } from '../nucleo/inicial';
 import { dataCompleta, mesAtual, mesCurtoAno, mesPorExtenso, sequencia, somarMeses } from '../nucleo/meses';
-import { atualizar, excluir, excluirRecorrencia, inserir, mudarDaquiEmDiante } from '../nucleo/operacoes';
+import { atualizar, editarRecorrencia, excluir, excluirRecorrencia, inserir, mudarDaquiEmDiante } from '../nucleo/operacoes';
 import type { Cartao, Categoria, Centavos, Grupo, Item, Participante, Recorrencia, ReservaMovimento } from '../nucleo/tipos';
 import { montarLink, resumoDaChave, sortearChave } from '../ui/acesso';
 import { situacaoAcesso, trocarLink, type LinkAcesso } from '../ui/api';
@@ -169,7 +169,7 @@ export function Recorrentes() {
       )}
       {r && modo === 'valor' && <Folha titulo={`Novo valor de ${r.nome}`} aoFechar={() => setModo('ver')} rodape={<Botao disabled={ocupado || valor === null} onClick={() => void fazer(`${r.nome}: ${formatar(valor!)}`, mudarDaquiEmDiante(estado, r, quando < r.inicio ? r.inicio : quando, valor))}>Salvar</Botao>}>
         <div className="space-y-4"><CampoValor rotulo="Valor por mês" valor={valor} aoMudar={setValor} destaque foco /><CampoMes rotulo="A partir de" valor={quando} aoMudar={setQuando} dica="Os meses anteriores e os já pagos não mudam." /></div></Folha>}
-      {r && modo === 'dados' && <Folha titulo="Editar conta" aoFechar={() => setModo('ver')} rodape={<Botao disabled={ocupado || !nome.trim()} onClick={() => void fazer(`${nome.trim()} alterada`, [atualizar('recorrencias', r, { nome: nome.trim(), dia_vencimento: dia ? Number(dia) : null, variavel: variavel === 'variavel', categoria_id: categoria || null })])}>Salvar</Botao>}>
+      {r && modo === 'dados' && <Folha titulo="Editar conta" aoFechar={() => setModo('ver')} rodape={<Botao disabled={ocupado || !nome.trim()} onClick={() => void fazer(`${nome.trim()} alterada`, editarRecorrencia(estado, r, { nome: nome.trim(), dia_vencimento: dia ? Number(dia) : null, variavel: variavel === 'variavel', categoria_id: categoria || null }))}>Salvar</Botao>}>
         <div className="space-y-4"><Campo rotulo="Nome"><input className="campo" maxLength={80} value={nome} onChange={(e) => setNome(e.target.value)} /></Campo>
           <Campo rotulo="Dia do vencimento"><select className="campo" value={dia} onChange={(e) => setDia(e.target.value)}><option value="">Sem dia certo</option>{Array.from({ length: 31 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></Campo>
           <Opcoes rotulo="O valor" valor={variavel} aoMudar={setVariavel} opcoes={[['fixo', 'É sempre igual'], ['variavel', 'Muda todo mês']]} />
