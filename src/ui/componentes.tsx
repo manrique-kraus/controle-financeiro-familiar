@@ -89,15 +89,19 @@ export function Campo({ rotulo, dica, erro, children }: { rotulo: string; dica?:
 
 /** Digitação de app de banco: os números entram pela direita, já com centavos. */
 export function CampoValor({ rotulo, valor, aoMudar, erro, dica, destaque = false, foco = false }: { rotulo: string; valor: Centavos | null; aoMudar: (v: Centavos | null) => void; erro?: string | null; dica?: ReactNode; destaque?: boolean; foco?: boolean }) {
+  // Ao entrar no campo, o primeiro número digitado substitui o valor antigo em vez de continuar nele.
+  const intocado = useRef(false);
   return (
     <Campo rotulo={rotulo} erro={erro} dica={dica}>
       <input className={`campo num ${destaque ? 'min-h-16 text-3xl font-semibold' : ''}`} inputMode="numeric" autoComplete="off" autoFocus={foco} placeholder="R$ 0,00" aria-label={rotulo}
         value={valor === null ? '' : formatar(valor)}
         onChange={(e) => {
-          const d = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 11);
-          aoMudar(d ? Number(d) : e.target.value.replace(/\D/g, '') ? 0 : null);
+          const digitado = (e.nativeEvent as InputEvent).data?.replace(/\D/g, '');
+          const texto = intocado.current && digitado ? digitado : e.target.value.replace(/\D/g, '');
+          intocado.current = false;
+          aoMudar(texto ? Number(texto.replace(/^0+/, '').slice(0, 11)) : null);
         }}
-        onFocus={(e) => { const t = e.target; requestAnimationFrame(() => t.setSelectionRange(t.value.length, t.value.length)); }} />
+        onFocus={(e) => { intocado.current = true; const t = e.target; requestAnimationFrame(() => t.setSelectionRange(t.value.length, t.value.length)); }} />
     </Campo>
   );
 }

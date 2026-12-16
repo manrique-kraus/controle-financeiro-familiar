@@ -24,41 +24,44 @@ function detalhe(l: Lancamento): string {
   return partes.join(' · ');
 }
 
-/** Linha de lançamento, com o botão de pagar à mão. */
+/** Linha de lançamento, com o lápis do valor e o botão de pagar à mão. */
 export function LinhaLancamento({ l, aoAbrir }: { l: Lancamento; aoAbrir: (l: Lancamento) => void }) {
   const { estado, executar, ocupado } = useApp();
+  const [corrigindo, setCorrigindo] = useState(false);
   const i = iconeDoLancamento(estado, l);
   const feito = l.tipo === 'entrada' ? 'recebida' : 'paga';
   const semValor = l.valor === null;
   return (
-    <li className="flex items-center gap-1 pr-2">
-      <button type="button" className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-4 text-left" onClick={() => aoAbrir(l)}>
+    <li className="flex items-center pr-1">
+      <button type="button" className="flex min-h-16 min-w-0 flex-1 items-center gap-2.5 py-2.5 pl-3 text-left" onClick={() => aoAbrir(l)}>
         <IconeDe nome={i.icone} cor={i.cor} />
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-2">
             <span className="min-w-0 font-medium break-words">{l.nome}</span>
             <Valor c={l.valor} className={`font-semibold ${l.tipo === 'entrada' && !semValor ? 'text-positivo' : ''}`} />
           </span>
           <span className="flex flex-wrap justify-between gap-x-3 text-sm text-suave">
             <span>{detalhe(l)}</span>
-            <span className={l.paga ? 'text-positivo' : semValor ? '' : 'text-pendente'}>{semValor && !l.paga ? '' : situacaoTexto(l)}</span>
+            {l.paga && <span className="text-positivo">{situacaoTexto(l)}</span>}
           </span>
         </span>
       </button>
-      {semValor && !l.paga ? <BotaoIcone rotulo={`Informar valor de ${l.nome}`} className="text-pendente" onClick={() => aoAbrir(l)}><Pencil size={18} /></BotaoIcone> : (
+      <BotaoIcone rotulo={`${semValor ? 'Informar' : 'Mudar'} valor de ${l.nome}`} className={semValor ? 'text-pendente' : 'text-suave'} onClick={() => setCorrigindo(true)}><Pencil size={18} /></BotaoIcone>
+      {(!semValor || l.paga) && (
         <BotaoIcone rotulo={l.paga ? `Desmarcar ${l.nome} como ${feito}` : `Marcar ${l.nome} como ${feito}`} aria-pressed={l.paga} disabled={ocupado}
           onClick={() => void executar(l.paga ? `${l.nome} voltou para pendente` : `${l.nome} ${feito}`, marcarPago(estado, l, !l.paga))}>
           <span className={`grid size-7 place-items-center rounded-full border-2 ${l.paga ? 'border-positivo bg-positivo text-white' : 'border-slate-400 text-transparent'}`}><Check size={16} strokeWidth={3} /></span>
         </BotaoIcone>
       )}
+      {corrigindo && <FolhaLancamento l={l} soValor aoFechar={() => setCorrigindo(false)} />}
     </li>
   );
 }
 
-export function FolhaLancamento({ l, aoFechar }: { l: Lancamento; aoFechar: () => void }) {
+export function FolhaLancamento({ l, aoFechar, soValor = false }: { l: Lancamento; aoFechar: () => void; soValor?: boolean }) {
   const { estado, espaco, executar, ocupado, setMes } = useApp();
   const semValor = l.valor === null || !!l.parcial;
-  const [modo, setModo] = useState<'ver' | 'valor' | 'alcance' | 'dados' | 'duplicar' | 'excluir'>(semValor ? 'valor' : 'ver');
+  const [modo, setModo] = useState<'ver' | 'valor' | 'alcance' | 'dados' | 'duplicar' | 'excluir'>(semValor || soValor ? 'valor' : 'ver');
   const [valor, setValor] = useState<Centavos | null>(null);
   const [erro, setErro] = useState(false);
   const m = l.movimentacao;
@@ -93,7 +96,7 @@ export function FolhaLancamento({ l, aoFechar }: { l: Lancamento; aoFechar: () =
   if (modo === 'valor') {
     const salvar = () => { if (valor === null) setErro(true); else if (l.recorrencia) setModo('alcance'); else void salvarValor('mes'); };
     return (
-      <Folha titulo={l.nome} aoFechar={semValor ? aoFechar : () => setModo('ver')} rodape={<>
+      <Folha titulo={l.nome} aoFechar={semValor || soValor ? aoFechar : () => setModo('ver')} rodape={<>
         {semValor && l.recorrencia && <Botao variante="leve" disabled={ocupado} onClick={() => void fazer(`${l.nome} retirada deste mês`, excluirLancamento(estado, l))}>Não tem este mês</Botao>}
         <Botao disabled={ocupado} onClick={salvar}>Salvar valor</Botao></>}>
         <CampoValor rotulo={`Valor em ${mesPorExtenso(l.competencia).toLowerCase()}`} valor={valor} aoMudar={setValor} destaque foco erro={erro && valor === null ? 'Informe o valor.' : null}

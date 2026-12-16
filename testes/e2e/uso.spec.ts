@@ -95,6 +95,39 @@ test('marca como paga e desfaz', async ({ page }) => {
   expect(await centavos(page, 'total-pago')).toBe(antes);
 });
 
+test('corrige um valor pelo lápis, mesmo depois de pago', async ({ page }) => {
+  await abrir(page);
+  const antes = await centavos(page, 'total-despesas');
+  const pago = await centavos(page, 'total-pago');
+  await page.getByRole('button', { name: 'Contas', exact: true }).click();
+  await page.getByRole('button', { name: 'Mudar valor de Presente de aniversário' }).click();
+  await page.getByLabel(/^Valor em/).fill('18000');
+  await page.getByRole('button', { name: 'Salvar valor' }).click();
+  await expect(page.getByText('Presente de aniversário: R$ 180,00')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Início' }).click();
+  expect(await centavos(page, 'total-despesas')).toBe(antes + 3000);
+  expect(await centavos(page, 'total-pago')).toBe(pago + 3000);
+});
+
+test('digitar em um valor preenchido substitui, e apagar corrige o final', async ({ page }) => {
+  await abrir(page);
+  await page.getByRole('button', { name: 'Contas', exact: true }).click();
+  await page.getByRole('button', { name: /^Presente de aniversário/ }).click();
+  await page.getByRole('button', { name: 'Editar nome, categoria ou mês' }).click();
+  const valor = page.getByLabel('Valor', { exact: true });
+  await expect(valor).toHaveValue('R$ 150,00');
+  await valor.click();
+  await valor.pressSequentially('9990');
+  await expect(valor).toHaveValue('R$ 99,90');
+  await page.getByRole('textbox', { name: 'Nome' }).click();
+  await valor.click();
+  await page.waitForTimeout(100);
+  await valor.press('Backspace');
+  await valor.pressSequentially('5');
+  await expect(valor).toHaveValue('R$ 99,95');
+});
+
 test('edita, exclui com confirmação e os totais acompanham', async ({ page }) => {
   await abrir(page);
   const antes = await centavos(page, 'total-despesas');

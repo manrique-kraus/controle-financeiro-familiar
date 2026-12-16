@@ -8,6 +8,8 @@
 
 **Pagar**: toque no círculo ao lado da conta. Se errar, toque em "Desfazer".
 
+**Corrigir um valor**: toque no lápis ao lado da conta. Funciona também nas já pagas.
+
 **Antes de comprar**: em Parcelas, toque em "Simular uma compra".
 
 **Backup**: em Mais, "Backup e relatórios", "Fazer backup agora". Faça um por mês e guarde fora do celular. Ele contém todos os dados, sem senha.
