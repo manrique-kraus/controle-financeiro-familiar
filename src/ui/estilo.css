@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-marca: #2563eb;
+  --color-marca-forte: #1d4ed8;
+  --color-marca-clara: #eff6ff;
+  --color-tinta: #0f172a;
+  --color-suave: #526077;
+  --color-fundo: #f8fafc;
+  --color-linha: #e2e8f0;
+  --color-positivo: #15803d;
+  --color-negativo: #dc2626;
+  --color-pendente: #b45309;
+  --breakpoint-lg: 60rem;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  body { @apply bg-fundo text-tinta font-sans antialiased; overscroll-behavior-y: none; }
+  button, select, input { font: inherit; color: inherit; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+
+@utility campo {
+  @apply block w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3.5 text-base;
+  &:focus { @apply border-marca; outline: 3px solid #bfdbfe; outline-offset: 0; }
+}
+
+dialog.folha {
+  margin: auto 0 0; width: 100%; max-width: 100%; max-height: 92dvh; border-radius: 1.25rem 1.25rem 0 0; background: #fff; color: inherit;
+  &::backdrop { background: rgb(15 23 42 / 0.5); }
+  &[open] { animation: subir 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (min-width: 40rem) { margin: auto; max-width: 30rem; border-radius: 1.25rem; }
+}
+@keyframes subir { from { transform: translateY(2rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

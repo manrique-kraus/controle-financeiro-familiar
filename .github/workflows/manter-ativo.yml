@@ -1,0 +1,17 @@
+# O Supabase gratuito pausa projetos sem uso por 7 dias. Esta consulta, sem chave
+# e portanto sem dados, conta como uso.
+name: Manter banco ativo
+on:
+  schedule:
+    - cron: '17 9 */2 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS --fail --retry 3 -X POST "$URL/rest/v1/rpc/estado" -H "apikey: $CHAVE_PUBLICA" -H 'Content-Type: application/json' -d '{"p_chave":""}' | grep -q chave_invalida
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          CHAVE_PUBLICA: ${{ vars.VITE_SUPABASE_ANON_KEY }}

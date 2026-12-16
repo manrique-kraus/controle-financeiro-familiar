@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+.env
+.env.local
+.env.production
+*.local
+# Dados da família nunca entram aqui
+privado/
+*.xlsx
+*.csv
+backup*.json
+minhas-contas-*.json
+supabase/.temp/
+supabase/.branches/
